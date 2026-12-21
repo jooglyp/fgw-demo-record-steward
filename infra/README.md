@@ -70,9 +70,17 @@ A stream is worth its cost when several consumers need the same events, when the
 - **Certificate and sign-in.** It expects an ACM certificate. The demo has no sign-in: it trusts a request header that names a demo user. A real deployment needs sign-in in front of the status page, the API and the MCP endpoint, and the reviewer's identity must come from that sign-in.
 - **The ledger.** The application reads the ledger export and the events from files in the image, which stand in for an external system. A real source needs an adapter behind the same interface, with its own credentials.
 - **The stream consumer and the notification adapter.** Described above. Design only.
-- **Remote state and a deployment pipeline.** There is no backend block and no job that plans or applies.
+- **Remote state and a deployment pipeline.** There is no backend block and no job that plans or applies. The next section says what a pipeline would look like.
 - **Language model.** The image carries the offline profile and the `rules` matching mode, where every ambiguous record goes to a person. The assisted modes need a model endpoint configured through the model adapter settings.
 - **Alarms.** Nothing pages a person when a scheduled execution fails, when the dead letters grow or when a change set waits for approval.
+
+## Delivery, sign-in and storage (design only)
+
+None of this was built or run.
+
+- **Delivery.** A pull request runs the CI workflow in this repository, which needs no credentials. On merge, a build job would assume an AWS role through GitHub's OIDC provider, with the role's trust policy limited to this repository and the main branch, and push an image tagged with the commit id. No long-lived key is stored in GitHub. A person approves the deployment in a protected environment, and only then a job plans and applies with the new image tag. This needs remote state with locking and separate roles for plan and apply.
+- **Sign-in.** OIDC sign-in at the load balancer, with the user and groups passed to the API as verified claims. The reviewer named in an approval would come from that claim in place of the demo header.
+- **Storage by purpose.** Postgres holds everything that must be consistent with a catalog change: records, decisions, proposals, approvals, effects, the inbox and the audit trail. Evaluation reports and accepted baselines would go to a versioned S3 bucket written by the pipeline's role. A key-value table such as DynamoDB was considered for the inbox and left out, because the duplicate check and the stored decision are in one transaction with the record row, and a second store would split it. No vector index is needed, because nothing is retrieved by similarity.
 
 ## Deploy, roll back and tear down
 

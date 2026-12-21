@@ -96,6 +96,7 @@ Status values:
 | Traces across the API, the worker and a restart | `telemetry.py`, `tests/integration/test_api_and_telemetry.py` | Tested |
 | Terraform example for AWS | `infra/aws` | Validated, never planned or applied |
 | Mapping to Azure and Google Cloud | `infra/README.md` | Design |
+| A delivery pipeline with short-lived credentials, sign-in at the load balancer, storage by purpose | `infra/README.md` | Design |
 | Load test | `scripts/load_test.py`, `docs/load-test.md` | Run locally with the test double |
 | Runbook | `docs/runbook.md` | Its commands were run once against the local service |
 | Alerts, dashboards, retention, migrations, sign-in | Not built | Listed in `SECURITY.md` and `docs/architecture/data-and-operations.md` |
