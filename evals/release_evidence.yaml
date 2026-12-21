@@ -12,10 +12,10 @@ label_sample_reviewed:
 
 holdout_run:
   # Path of the held-out run folder and the revision it was produced on.
-  run: null
-  code_version: null
+  run: var/runs/20261221T091833Z-holdout-local-second
+  code_version: abd4a69804bd3d635d85bb61eb2a8b4cbeda969b
 
 local_model_eval:
   # Path of the local-model development run folder and the revision it was produced on.
-  run: null
-  code_version: null
+  run: var/runs/20261221T090401Z-dev-local-second
+  code_version: abd4a69804bd3d635d85bb61eb2a8b4cbeda969b

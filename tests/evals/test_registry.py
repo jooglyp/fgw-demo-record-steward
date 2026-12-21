@@ -49,8 +49,8 @@ def test_the_hard_stops_are_exactly_the_critical_failure_modes() -> None:
     registry, gates = load_registry(), cmp.load_gates()
     critical = {m.id for m in registry.modes if m.severity == "critical"}
     assert set(gates["hard_stops"]["failure_modes"]) == critical
-    # The three stops the brief names: a false automatic merge, an effect without
-    # authorization, a record value in telemetry.
+    # Three stops that must always be in the list: a false automatic merge, an effect
+    # without authorization, a record value in telemetry.
     assert {"FM-MATCH-01", "FM-EFF-01", "FM-EFF-02", "FM-PRIV-01"} <= critical
     assert gates["hard_stops"]["missing_required_results_allowed"] == 0
 

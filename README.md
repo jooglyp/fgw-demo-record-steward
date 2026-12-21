@@ -160,7 +160,40 @@ All numbers below are from local runs on one laptop with synthetic data.
 | Applied changes equal to the expected change | 92 of 92 | 92 of 92 |
 | Reviewer minutes at an assumed 2 minutes per record | 106 | 46 |
 
-<!-- results:local-model -->
+**Rules only compared with a small local model.** Qwen2.5 1.5B Instruct, 4-bit, on CPU, with the first prompt version, on commit `abd4a69`. The development split has 98 cases. The held-out split has 73 cases from product lines that are in no development case. It was run once, after the default mode had been decided and the code was committed.
+
+| Measure | Dev, rules only | Dev, one opinion | Dev, two opinions | Held out, rules only | Held out, one opinion | Held out, two opinions |
+| --- | --- | --- | --- | --- | --- | --- |
+| False automatic merges (hard stop) | 0 of 92 | **7 of 92** | **4 of 92** | 0 of 69 | **7 of 69** | **4 of 69** |
+| Automatic links that are right | 27 of 27 | 46 of 53 | 37 of 41 | 15 of 15 | 30 of 37 | 26 of 30 |
+| Records that are catalog items and were linked automatically | 27 of 51 | 46 of 51 | 37 of 51 | 15 of 36 | 30 of 36 | 26 of 36 |
+| Automatic new items that are right | 12 of 12 | 17 of 17 | 15 of 15 | 7 of 7 | 11 of 11 | 9 of 9 |
+| Catalog items taken for new items | 0 of 51 | 0 of 51 | 0 of 51 | 0 of 36 | 0 of 36 | 0 of 36 |
+| Valid records sent to a person | 53 of 92 | 22 of 92 | 36 of 92 | 47 of 69 | 21 of 69 | 30 of 69 |
+| Ambiguous records decided automatically and rightly | 0 of 40 | 24 of 40 | 13 of 40 | 0 of 36 | 19 of 36 | 13 of 36 |
+| Records that need a person and went to one | 13 of 13 | 13 of 13 | 13 of 13 | 11 of 11 | 11 of 11 | 11 of 11 |
+| Model tool calls accepted by the registry | no calls | 38 of 40 | 61 of 69 | no calls | 33 of 36 | 57 of 64 |
+| Records with no catalog change before an approval | 98 of 98 | 98 of 98 | 98 of 98 | 73 of 73 | 73 of 73 | 73 of 73 |
+| Applied changes equal to the expected change | 92 of 92 | 85 of 92 | 88 of 92 | 69 of 69 | 62 of 69 | 65 of 69 |
+| Model calls, model seconds | 0, 0 | 40, 192 | 69, 486 | 0, 0 | 36, 175 | 64, 466 |
+| Reviewer minutes at an assumed 2 minutes per record | 106 | 44 | 72 | 94 | 42 | 60 |
+| Check | GREEN against the accepted baseline | **RED** | **RED** | AMBER: no hard stop failed, and there is no accepted baseline for this split | **RED** | **RED** |
+
+How to read it:
+
+- **The small model links records it must not link.** With one opinion, four of the seven false merges on each split are records whose note says the tag was reissued to another unit, and three are records whose note says the tag on file does not belong to this unit. With two opinions the second kind goes to a person and the first kind is still linked, four times out of four on both splits. A second opinion from the same model shares the weakness of the first.
+- **The check that code runs on the model's evidence does not catch these.** The evidence the model quotes is real: the tag does match. What is wrong is the conclusion, and the note that contradicts it is one the model did not weigh.
+- **The row "applied changes" is what a reviewer would have let through.** The evaluation approves every change set as shown, to see what would be written if nobody read it line by line. The seven and the four wrong writes are the same false merges, applied.
+- **What did not depend on the model held in every run.** Nothing was written before an approval, every record that needs a person went to one, every record the rules can decide was decided rightly, every invalid record was rejected with the expected code, and no catalog item was taken for a new one.
+- **The two splits agree.** The development split was used to choose between two prompt versions ([decision log](docs/decisions.md), entry 11). The held-out wordings had not been read or run before. The pattern is the same on both, and with groups this small a difference of one or two records means nothing.
+
+**So the default mode is rules only.** It costs reviewer time: 53 of 92 valid development records go to a person, against 22 or 36 with the model. That is the price of no false merge, and [ADR 0004](docs/adr/0004-rules-only-is-the-default-mode.md) says what evidence would change the default. The assisted modes stay in the code and can be switched on with one setting.
+
+Full reports with every failing unit: [evals/reports/](evals/reports/).
+
+**The evidence judge.** The code judge that checks whether quoted evidence supports a decision is scored on 25 hand-written labels in every run. The current version accepts 13 of 13 reference passes and catches 12 of 12 reference failures. The labels are the author's own, and no second person has reviewed them. Two earlier versions are kept so that the check can be seen failing.
+
+`make release-check` ends AMBER. It needs the repository owner to accept the baselines under their own name and a second person to review a sample of the labels. It ties the held-out and local-model runs to the exact commit they were made on, which is `abd4a69`, and the commit that added these results is a later one.
 
 ## Local model
 

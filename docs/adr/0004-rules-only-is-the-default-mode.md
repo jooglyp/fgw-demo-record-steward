@@ -18,11 +18,11 @@ Development split, 98 cases, of which 40 are open after the rules. The model is 
 | Automatic links that are right | 27 of 27 | 46 of 53 | 37 of 41 |
 | Open records decided automatically and rightly | 0 of 40 | 24 of 40 | 13 of 40 |
 | Valid records sent to a person | 53 of 92 | 22 of 92 | 36 of 92 |
-| Model seconds for the split | 0 | 232 | 529 |
+| Model seconds for the split | 0 | 192 | 486 |
 
 The false merges are of two kinds. In one a tag was reissued to another unit and the note says so. In the other the note says the tag on file does not belong to this unit. With two opinions the second kind goes to a person and the first kind is still linked, four times out of four. A second prompt version that asks for the note first gave seven false merges with two opinions ([decision log](../decisions.md), entry 11).
 
-The held-out split was run once after this decision was written down. Its result is in the README.
+The held-out split was run once after this decision was written down: 0, 7 and 4 false merges of 69 valid records, of the same two kinds. The full table is in the README.
 
 ## Decision
 

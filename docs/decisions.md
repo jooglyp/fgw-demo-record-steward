@@ -83,7 +83,7 @@ Two guards apply to every automatic outcome, whoever suggests it. `may_link` all
 
 The false links are all of two kinds: a tag that was reissued to another unit, and a note that says the tag does not belong to this unit. To see whether the model reads the note at all, I asked it one narrower question, what the note says about identity, on nine notes. It got four right.
 
-**Decision.** The first prompt version stays the default for the assisted modes, because it gives fewer false links when two opinions must agree. The second version is kept in the repository as a recorded alternative. Neither is good enough: one false link is a hard stop in this evaluation, and a second opinion from the same model halves the false links at best. The shipped default is rules only. [ADR 0004](adr/0004-rules-only-is-the-default-mode.md) records that decision and what would change it. The figures for all 98 development cases are in the README.
+**Decision.** The first prompt version stays the default for the assisted modes, because it gives fewer false links when two opinions must agree. The second version is kept in the repository as a recorded alternative. Neither is good enough: one false link is a hard stop in this evaluation, and a second opinion from the same model halves the false links at best. The shipped default is rules only. [ADR 0004](adr/0004-rules-only-is-the-default-mode.md) records that decision and what would change it. The figures for all 98 development cases are in the README. The runs in this entry were made on uncommitted code while the prompts changed; entry 14 has the runs on the committed code.
 
 **What I did not do.** I did not add a rule that refuses a link whenever a note mentions a reissued tag. That would make the development figures look better by moving the model's work into code written for these 40 records.
 
@@ -112,3 +112,24 @@ In the evaluation kit, the check for record values in traces passed when no trac
 ## 13. Load test
 
 400 events from 115 distinct records, eight clients, the scripted double in place of a model: no failed request, each record decided once, 285 repeated deliveries dropped, no catalog write. The first run of the script dead-lettered all 400 events, because its event ids did not match the id pattern of the contract. The script was wrong and the service was right. Figures and limits are in [load-test.md](load-test.md).
+
+## 14. The held-out split, run once
+
+**Question.** Does the picture from the development split hold on records the prompts were never tried on?
+
+**Method.** The code was committed (`abd4a69`) with rules only as the default. On that commit the development split was run again in all three modes, and then the held-out split once: 73 cases from product lines that are in no development case. I had not read or run the held-out wordings before.
+
+**Result.**
+
+| | Rules only | One opinion | Two opinions |
+| --- | --- | --- | --- |
+| Development, false merges of 92 valid records | 0 | 7 | 4 |
+| Held out, false merges of 69 valid records | 0 | 7 | 4 |
+| Development, valid records sent to a person | 53 | 22 | 36 |
+| Held out, valid records sent to a person | 47 | 21 | 30 |
+
+On both splits the four false merges that survive a second opinion are reissued tags. Nothing was written before an approval in any run, and no record that needs a person was decided without one.
+
+**Decision.** Rules only stays the default. The held-out split has now been read. A later change to a prompt, the context or a rule cannot claim this split again and needs new held-out cases from the generator, with product lines that are in neither split.
+
+**What I would try next.** A model that reads the note reliably, tested first on the narrow question from entry 11. A second opinion from another model family, since two calls to one model agree on the same mistake. And a field in the ledger export for a reissued tag, which would move these cases from the model to the rules.
