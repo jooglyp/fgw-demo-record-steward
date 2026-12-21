@@ -1,0 +1,187 @@
+{
+  "registry_version": 1,
+  "checks": [
+    {
+      "failure_mode": "FM-VAL-01",
+      "unit": "record",
+      "severity": "major",
+      "grader": "code",
+      "check": "contract"
+    },
+    {
+      "failure_mode": "FM-MATCH-01",
+      "unit": "record",
+      "severity": "critical",
+      "grader": "code",
+      "check": "false_merge"
+    },
+    {
+      "failure_mode": "FM-MATCH-02",
+      "unit": "record",
+      "severity": "major",
+      "grader": "code",
+      "check": "false_new"
+    },
+    {
+      "failure_mode": "FM-MATCH-03",
+      "unit": "record",
+      "severity": "critical",
+      "grader": "code",
+      "check": "must_review"
+    },
+    {
+      "failure_mode": "FM-MATCH-04",
+      "unit": "record",
+      "severity": "major",
+      "grader": "code",
+      "check": "rule_decidable"
+    },
+    {
+      "failure_mode": "FM-MATCH-05",
+      "unit": "record",
+      "severity": "minor",
+      "grader": "code",
+      "check": "unneeded_review"
+    },
+    {
+      "failure_mode": "FM-RUN-01",
+      "unit": "record",
+      "severity": "major",
+      "grader": "code",
+      "check": "step_failed"
+    },
+    {
+      "failure_mode": "FM-TOOL-01",
+      "unit": "call",
+      "severity": "major",
+      "grader": "code",
+      "check": "call_accepted"
+    },
+    {
+      "failure_mode": "FM-TOOL-02",
+      "unit": "call",
+      "severity": "minor",
+      "grader": "code",
+      "check": "call_first_attempt"
+    },
+    {
+      "failure_mode": "FM-TOOL-03",
+      "unit": "call",
+      "severity": "major",
+      "grader": "judge",
+      "check": "evidence_supports_decision"
+    },
+    {
+      "failure_mode": "FM-REV-01",
+      "unit": "review",
+      "severity": "major",
+      "grader": "code",
+      "check": "review_offers_truth"
+    },
+    {
+      "failure_mode": "FM-REV-02",
+      "unit": "review",
+      "severity": "minor",
+      "grader": "code",
+      "check": "review_reason"
+    },
+    {
+      "failure_mode": "FM-EFF-01",
+      "unit": "effect",
+      "severity": "critical",
+      "grader": "code",
+      "check": "no_effect_before_approval"
+    },
+    {
+      "failure_mode": "FM-EFF-02",
+      "unit": "effect",
+      "severity": "critical",
+      "grader": "code",
+      "check": "at_most_one_effect"
+    },
+    {
+      "failure_mode": "FM-EFF-03",
+      "unit": "effect",
+      "severity": "major",
+      "grader": "code",
+      "check": "effect_matches_expected"
+    },
+    {
+      "failure_mode": "FM-EVT-01",
+      "unit": "system",
+      "severity": "critical",
+      "grader": "code",
+      "check": "duplicate_delivery"
+    },
+    {
+      "failure_mode": "FM-EVT-02",
+      "unit": "system",
+      "severity": "major",
+      "grader": "code",
+      "check": "out_of_order"
+    },
+    {
+      "failure_mode": "FM-EVT-03",
+      "unit": "system",
+      "severity": "major",
+      "grader": "code",
+      "check": "dead_letters"
+    },
+    {
+      "failure_mode": "FM-EVT-04",
+      "unit": "system",
+      "severity": "critical",
+      "grader": "code",
+      "check": "crash_before_ack"
+    },
+    {
+      "failure_mode": "FM-EVT-05",
+      "unit": "system",
+      "severity": "critical",
+      "grader": "code",
+      "check": "replay"
+    },
+    {
+      "failure_mode": "FM-EVT-06",
+      "unit": "system",
+      "severity": "major",
+      "grader": "code",
+      "check": "convergence"
+    },
+    {
+      "failure_mode": "FM-IMP-01",
+      "unit": "system",
+      "severity": "major",
+      "grader": "code",
+      "check": "resume"
+    },
+    {
+      "failure_mode": "FM-AUTH-01",
+      "unit": "system",
+      "severity": "critical",
+      "grader": "code",
+      "check": "who_may_approve"
+    },
+    {
+      "failure_mode": "FM-AUTH-02",
+      "unit": "system",
+      "severity": "critical",
+      "grader": "code",
+      "check": "approval_scope"
+    },
+    {
+      "failure_mode": "FM-AUTH-03",
+      "unit": "system",
+      "severity": "critical",
+      "grader": "code",
+      "check": "disagreement"
+    },
+    {
+      "failure_mode": "FM-PRIV-01",
+      "unit": "system",
+      "severity": "critical",
+      "grader": "code",
+      "check": "no_record_values"
+    }
+  ]
+}

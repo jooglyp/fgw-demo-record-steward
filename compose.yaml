@@ -1,0 +1,94 @@
+# Local stack: API, worker and Postgres. Synthetic data only.
+# The API is published on 127.0.0.1. The database is not published at all.
+# The scheduled path is a one-off container: docker compose run --rm import
+name: fgw-demo-record-steward
+
+# One image for the two application services. Only `api` builds it; the worker reuses it.
+x-app: &app
+  image: fgw-demo-record-steward:local
+  pull_policy: never
+  restart: "no"
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 256
+  mem_limit: 768m
+  cpus: 1.5
+  stop_grace_period: 30s
+  # Traces and the notification file. Everything else in the container is read-only.
+  volumes: ["appvar:/app/var"]
+
+x-env: &env
+  RECORD_STEWARD_DATABASE_URL: postgresql+psycopg://demo:${POSTGRES_PASSWORD:-local-demo-only}@db:5432/record_steward
+  RECORD_STEWARD_WORKER_MODE: external
+  RECORD_STEWARD_PROFILE: offline
+  # rules: every ambiguous record goes to a person. The offline profile has no language model.
+  RECORD_STEWARD_MATCH_MODE: rules
+  RECORD_STEWARD_CLOCK: system
+
+services:
+  db:
+    image: postgres:16.6-alpine
+    environment:
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-demo-only}
+      POSTGRES_DB: record_steward
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U demo -d record_steward"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes: ["dbdata:/var/lib/postgresql/data"]
+    mem_limit: 512m
+    cpus: 1.0
+    stop_grace_period: 30s
+
+  api:
+    <<: *app
+    build: .
+    pull_policy: build
+    command: ["record-steward", "serve"]
+    environment:
+      <<: *env
+    ports: ["127.0.0.1:8080:8080"]
+    # Readiness, not liveness: the API is healthy when it can reach the database.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8080/readyz', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      start_period: 20s
+      retries: 5
+    depends_on:
+      db: {condition: service_healthy}
+
+  worker:
+    <<: *app
+    command: ["record-steward", "worker"]
+    environment:
+      <<: *env
+      RECORD_STEWARD_WORKER_HEARTBEAT: /tmp/worker.alive
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,sys,time;sys.exit(0 if time.time()-os.path.getmtime('/tmp/worker.alive')<30 else 1)"]
+      interval: 10s
+      timeout: 3s
+      start_period: 20s
+      retries: 5
+    depends_on:
+      # The API creates the tables before the worker starts.
+      api: {condition: service_healthy}
+
+  # The scheduled path: one import up to its change set, then the container exits. It applies
+  # nothing. Started by hand here; a schedule starts the same command in the cloud example.
+  import:
+    <<: *app
+    profiles: [scheduled]
+    command: ["record-steward", "import", "--user", "operator-1"]
+    environment:
+      <<: *env
+    depends_on:
+      api: {condition: service_healthy}
+
+volumes:
+  dbdata:
+  appvar:

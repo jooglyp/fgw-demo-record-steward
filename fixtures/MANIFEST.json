@@ -1,0 +1,10 @@
+{
+  "generator": "generator/1",
+  "seed": 20310915,
+  "synthetic": true,
+  "files": {
+    "catalog.json": "964c73f2595348374108fdcf389cc635c7c0861aaaacdd93591763eb20d37421",
+    "ledger_snapshot.jsonl": "84827d38754c0f1f2f2a04555e924d9b35f8ede67c79f61f9c497c73d24eab71",
+    "ledger_events.jsonl": "f0cf5d028328dbc437e1ef59bc558ec89d6e61e6804dda6bc15465d5914522e2"
+  }
+}

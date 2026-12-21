@@ -1,0 +1,7 @@
+[
+  {"principal_id": "operator-1", "roles": ["operator", "viewer"]},
+  {"principal_id": "reviewer-1", "roles": ["reviewer", "viewer"]},
+  {"principal_id": "reviewer-2", "roles": ["reviewer", "operator", "viewer"]},
+  {"principal_id": "viewer-1", "roles": ["viewer"]},
+  {"principal_id": "ledger-feed", "roles": ["feed"]}
+]

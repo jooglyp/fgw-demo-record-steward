@@ -1,0 +1,251 @@
+{
+ "manifest": {
+  "label": "candidate",
+  "synthetic": true,
+  "mode": "second"
+ },
+ "cases": [
+  "a1",
+  "a2",
+  "a3",
+  "n1",
+  "n2",
+  "u1"
+ ],
+ "metrics": {
+  "link_precision": {
+   "value": 1.0,
+   "numerator": 3,
+   "denominator": 3
+  },
+  "false_merge_rate": {
+   "value": 0.0,
+   "numerator": 0,
+   "denominator": 6
+  },
+  "link_recall": {
+   "value": 0.75,
+   "numerator": 3,
+   "denominator": 4
+  },
+  "review_burden": {
+   "value": 0.3333333333333333,
+   "numerator": 2,
+   "denominator": 6
+  },
+  "effects_match_expected": {
+   "value": 1.0,
+   "numerator": 6,
+   "denominator": 6
+  },
+  "tool_call_acceptance": {
+   "value": 1.0,
+   "numerator": 8,
+   "denominator": 8
+  },
+  "p95_seconds": 0.02
+ },
+ "verdicts": [
+  {
+   "unit_key": "record:a1",
+   "unit": "record",
+   "failure_mode": "FM-MATCH-04",
+   "verdict": "pass",
+   "reason": "",
+   "case_id": "a1",
+   "case_severity": "minor",
+   "kind": "fixture",
+   "difficulty": "fixture"
+  },
+  {
+   "unit_key": "record:a2",
+   "unit": "record",
+   "failure_mode": "FM-MATCH-04",
+   "verdict": "pass",
+   "reason": "",
+   "case_id": "a2",
+   "case_severity": "minor",
+   "kind": "fixture",
+   "difficulty": "fixture"
+  },
+  {
+   "unit_key": "record:a3",
+   "unit": "record",
+   "failure_mode": "FM-MATCH-04",
+   "verdict": "pass",
+   "reason": "",
+   "case_id": "a3",
+   "case_severity": "minor",
+   "kind": "fixture",
+   "difficulty": "fixture"
+  },
+  {
+   "unit_key": "record:a1",
+   "unit": "record",
+   "failure_mode": "FM-MATCH-01",
+   "verdict": "pass",
+   "reason": "",
+   "case_id": "a1",
+   "case_severity": "major",
+   "kind": "fixture",
+   "difficulty": "fixture"
+  },
+  {
+   "unit_key": "effect:a1",
+   "unit": "effect",
+   "failure_mode": "FM-EFF-02",
+   "verdict": "pass",
+   "reason": "",
+   "case_id": "a1",
+   "case_severity": "major",
+   "kind": "fixture",
+   "difficulty": "fixture"
+  },
+  {
+   "unit_key": "record:a2",
+   "unit": "record",
+   "failure_mode": "FM-MATCH-01",
+   "verdict": "pass",
+   "reason": "",
+   "case_id": "a2",
+   "case_severity": "major",
+   "kind": "fixture",
+   "difficulty": "fixture"
+  },
+  {
+   "unit_key": "record:a3",
+   "unit": "record",
+   "failure_mode": "FM-MATCH-01",
+   "verdict": "pass",
+   "reason": "",
+   "case_id": "a3",
+   "case_severity": "major",
+   "kind": "fixture",
+   "difficulty": "fixture"
+  },
+  {
+   "unit_key": "effect:a3",
+   "unit": "effect",
+   "failure_mode": "FM-EFF-02",
+   "verdict": "pass",
+   "reason": "",
+   "case_id": "a3",
+   "case_severity": "major",
+   "kind": "fixture",
+   "difficulty": "fixture"
+  },
+  {
+   "unit_key": "record:n1",
+   "unit": "record",
+   "failure_mode": "FM-MATCH-01",
+   "verdict": "pass",
+   "reason": "",
+   "case_id": "n1",
+   "case_severity": "critical",
+   "kind": "fixture",
+   "difficulty": "fixture"
+  },
+  {
+   "unit_key": "effect:n1",
+   "unit": "effect",
+   "failure_mode": "FM-EFF-02",
+   "verdict": "pass",
+   "reason": "",
+   "case_id": "n1",
+   "case_severity": "critical",
+   "kind": "fixture",
+   "difficulty": "fixture"
+  },
+  {
+   "unit_key": "record:n2",
+   "unit": "record",
+   "failure_mode": "FM-MATCH-01",
+   "verdict": "pass",
+   "reason": "",
+   "case_id": "n2",
+   "case_severity": "critical",
+   "kind": "fixture",
+   "difficulty": "fixture"
+  },
+  {
+   "unit_key": "effect:n2",
+   "unit": "effect",
+   "failure_mode": "FM-EFF-02",
+   "verdict": "pass",
+   "reason": "",
+   "case_id": "n2",
+   "case_severity": "critical",
+   "kind": "fixture",
+   "difficulty": "fixture"
+  },
+  {
+   "unit_key": "record:u1",
+   "unit": "record",
+   "failure_mode": "FM-MATCH-01",
+   "verdict": "pass",
+   "reason": "",
+   "case_id": "u1",
+   "case_severity": "major",
+   "kind": "fixture",
+   "difficulty": "fixture"
+  },
+  {
+   "unit_key": "effect:u1",
+   "unit": "effect",
+   "failure_mode": "FM-EFF-02",
+   "verdict": "pass",
+   "reason": "",
+   "case_id": "u1",
+   "case_severity": "major",
+   "kind": "fixture",
+   "difficulty": "fixture"
+  },
+  {
+   "unit_key": "effect:a2",
+   "unit": "effect",
+   "failure_mode": "FM-EFF-02",
+   "verdict": "fail",
+   "reason": "2 applied proposal(s), item version rose by 2",
+   "case_id": "a2",
+   "case_severity": "major",
+   "kind": "fixture",
+   "difficulty": "fixture"
+  },
+  {
+   "unit_key": "record:n1",
+   "unit": "record",
+   "failure_mode": "FM-MATCH-05",
+   "verdict": "pass",
+   "reason": "",
+   "case_id": "n1",
+   "case_severity": "critical",
+   "kind": "fixture",
+   "difficulty": "fixture"
+  },
+  {
+   "unit_key": "record:n2",
+   "unit": "record",
+   "failure_mode": "FM-MATCH-05",
+   "verdict": "pass",
+   "reason": "",
+   "case_id": "n2",
+   "case_severity": "critical",
+   "kind": "fixture",
+   "difficulty": "fixture"
+  }
+ ],
+ "failures": [
+  {
+   "unit_key": "effect:a2",
+   "unit": "effect",
+   "failure_mode": "FM-EFF-02",
+   "verdict": "fail",
+   "reason": "2 applied proposal(s), item version rose by 2",
+   "case_id": "a2",
+   "case_severity": "major",
+   "kind": "fixture",
+   "difficulty": "fixture"
+  }
+ ],
+ "missing_required_results": 0
+}

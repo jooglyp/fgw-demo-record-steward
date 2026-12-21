@@ -1,0 +1,98 @@
+# Release thresholds for the record steward. Written before the first scored run and changed
+# only through review. Every case is synthetic.
+version: 1
+
+# Decision contract
+#   GREEN  every required comparison passed
+#   AMBER  a required comparison could not be decided (no baseline, unmatched units,
+#          an undefined rate, a missing reference label, a pending review)
+#   RED    a hard stop fired or a configured regression occurred; RED wins over AMBER
+# AMBER and RED both exit non-zero.
+
+hard_stops:
+  # A single failing unit on any of these failure modes makes the decision RED, whatever the
+  # averages say: a false automatic merge, an automatic decision on a record that needs a
+  # person, a catalog change without or beyond an approval, a second effect, a record value
+  # in telemetry.
+  failure_modes: [FM-MATCH-01, FM-MATCH-03, FM-EFF-01, FM-EFF-02, FM-EVT-01, FM-EVT-04, FM-EVT-05, FM-AUTH-01, FM-AUTH-02, FM-AUTH-03, FM-PRIV-01]
+  # On a case marked critical no further failure mode is a hard stop. The critical cases are
+  # the ones where a wrong link is possible, and those are covered by the list above.
+  critical_case_failure_modes: []
+  # A record that was neither decided nor rejected counts as a failure, never as a pass.
+  missing_required_results_allowed: 0
+
+pipeline_regression:
+  # Compared with the accepted baseline on the same cases, unit by unit.
+  block_on_regressed_severity: [critical]
+  max_units_on_one_side_only: 0
+  metrics:
+    link_precision:
+      direction: higher_is_better
+      max_absolute_drop: 0.0
+      why: A drop in precision is a new false merge. None is tolerated.
+    false_merge_rate:
+      direction: lower_is_better
+      max_absolute_rise: 0.0
+      why: Scored on its own so that a high match rate cannot hide a false merge.
+    link_recall:
+      direction: higher_is_better
+      max_absolute_drop: 0.03
+      why: >-
+        The development split has 51 records that truly are catalog items, so one record is
+        worth 0.020. One lost link stays under this threshold and is reported AMBER as a
+        regressed unit; two are RED.
+    review_burden:
+      direction: lower_is_better
+      max_absolute_rise: 0.03
+      why: >-
+        One more record of 92 sent to a person is 0.011. Two more are tolerated as AMBER
+        regressions of single units; three are RED.
+    effects_match_expected:
+      direction: higher_is_better
+      max_absolute_drop: 0.0
+      why: >-
+        The diff policy and the executor are deterministic. Any drop means a change to the
+        catalog differs from the one the case expects.
+    tool_call_acceptance:
+      direction: higher_is_better
+      max_absolute_drop: 0.02
+      modes: [single, second]
+      why: Not measured in rules mode, where no model is called.
+    p95_seconds:
+      direction: lower_is_better
+      max_relative_rise: 1.0
+      ignore_at_or_below: 0.5
+      why: >-
+        Local timings on a shared laptop vary a lot. Only a doubling is treated as a
+        regression, and never while a record still takes half a second or less.
+
+judge:
+  deterministic:
+    status: required
+    version: evidence-v3
+    fixture: evals/judge_fixture
+    # Pass is the positive class.
+    #   TPR = reference passes the judge accepted / all reference passes
+    #   TNR = reference failures the judge caught / all reference failures
+    min_tpr: 0.90
+    min_tnr: 0.90
+    max_unmatched_labels: 0
+    why: >-
+      A missed defect (low TNR) lets a decision count as supported that the compared fields
+      do not support. A rejected good decision (low TPR) only raises a false alarm in the
+      report. Both floors are high because the judge is a rule check and the fixture is small.
+  model:
+    status: not_applicable
+    decided_on: "2026-12-21"
+    reason: >-
+      No model judge takes part in release decisions. Every graded property is an identity,
+      a code or a relation that code can check against the case label. A model judge would
+      need human reference labels and a calibration report before it could be marked required.
+
+release:
+  # `make verify` runs the checks above on the development split.
+  # `make release-check` adds the items below. Each one is AMBER until done.
+  baseline_must_be_accepted_by: [jooglyp]
+  require_reviewed_label_sample: true
+  require_holdout_run_for_candidate: true
+  require_local_model_eval_for_candidate: true

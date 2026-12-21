@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Record steward status (synthetic data)</title>
+<style>
+  :root { --ink:#1c2430; --muted:#5b6675; --line:#d7dce3; --bg:#f6f7f9; --card:#fff; --accent:#1f5fa8;
+          --warn:#8a5a00; --warn-bg:#fff4d6; --err:#9b1c1c; --err-bg:#fde8e8; --ok:#17603a; --ok-bg:#e3f4ea; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:var(--card); border-bottom:1px solid var(--line); padding:12px 16px; display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; }
+  h1 { font-size:18px; margin:0; }
+  h2 { font-size:15px; margin:0 0 8px; }
+  .tag { font-size:12px; padding:2px 8px; border-radius:10px; background:var(--warn-bg); color:var(--warn); border:1px solid #ecd9a0; }
+  .who { margin-left:auto; display:flex; gap:6px; align-items:center; min-width:0; }
+  .who select { min-width:0; }
+  select, button { font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:6px; background:#fff; min-height:40px; max-width:100%; }
+  button { cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  main { padding:12px; display:grid; gap:12px; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width:1200px; margin:0 auto; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px; min-width:0; }
+  section.wide { grid-column: 1 / -1; }
+  .counts { display:grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap:8px; }
+  .count { border:1px solid var(--line); border-radius:6px; padding:8px; }
+  .count b { display:block; font-size:22px; }
+  .count span { color:var(--muted); font-size:12px; }
+  ul { list-style:none; margin:0; padding:0; }
+  li { border-top:1px solid var(--line); padding:8px 0; overflow-wrap:anywhere; }
+  li:first-child { border-top:0; }
+  .row { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; }
+  .muted { color:var(--muted); font-size:13px; }
+  .pill { font-size:12px; padding:1px 8px; border-radius:10px; border:1px solid var(--line); }
+  .pill.warning { background:var(--warn-bg); color:var(--warn); border-color:#ecd9a0; }
+  .pill.error { background:var(--err-bg); color:var(--err); border-color:#f3b9b9; }
+  .pill.info, .pill.ok { background:var(--ok-bg); color:var(--ok); border-color:#b5dfc5; }
+  code { font:12px ui-monospace, Menlo, Consolas, monospace; }
+  .options { margin-top:8px; display:grid; gap:8px; }
+  .option { border:1px solid var(--line); border-radius:6px; padding:8px; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  td, th { text-align:left; padding:2px 6px 2px 0; vertical-align:top; }
+  #message { min-height:20px; color:var(--err); font-size:13px; }
+  @media (max-width: 760px) {
+    main { grid-template-columns: 1fr; padding:8px; }
+    .who { margin-left:0; width:100%; }
+    .who select { flex:1; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Record steward</h1>
+  <span class="tag">Synthetic data. Invented cooperative, equipment and ledger.</span>
+  <span class="muted" id="coop"></span>
+  <div class="who">
+    <label for="user" class="muted">Acting as</label>
+    <select id="user" aria-label="Demo user"></select>
+  </div>
+</header>
+<main>
+  <section class="wide" aria-labelledby="h-counts">
+    <h2 id="h-counts">Where things stand</h2>
+    <div class="counts" id="counts"></div>
+    <div id="message" role="status"></div>
+  </section>
+
+  <section aria-labelledby="h-imports">
+    <h2 id="h-imports">Imports (scheduled path)</h2>
+    <div class="row">
+      <button id="start" class="primary">Start an import</button>
+      <span class="muted">Needs the operator role.</span>
+    </div>
+    <ul id="imports"></ul>
+  </section>
+
+  <section aria-labelledby="h-feed">
+    <h2 id="h-feed">Notifications</h2>
+    <div class="row">
+      <button id="simulate">Send today's ledger events</button>
+      <span class="muted">Stand-in for the ledger's producer (live path).</span>
+    </div>
+    <ul id="feed" aria-live="polite"></ul>
+  </section>
+
+  <section aria-labelledby="h-reviews">
+    <h2 id="h-reviews">Records waiting for a reviewer</h2>
+    <ul id="reviews"></ul>
+  </section>
+
+  <section aria-labelledby="h-proposals">
+    <h2 id="h-proposals">Changes from the live path waiting for approval</h2>
+    <ul id="proposals"></ul>
+  </section>
+
+  <section class="wide" aria-labelledby="h-dead">
+    <h2 id="h-dead">Dead letters</h2>
+    <ul id="dead"></ul>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let lastSeq = 0;
+let openReview = null;
+
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") node.className = v;
+    else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v);
+  }
+  for (const child of children) node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+  return node;
+}
+
+async function api(path, options = {}) {
+  const reply = await fetch(path, {
+    ...options,
+    headers: { "X-Demo-User": $("user").value, "Content-Type": "application/json", ...(options.headers || {}) },
+  });
+  const body = await reply.json().catch(() => ({}));
+  if (!reply.ok) throw new Error(body.error || ("HTTP " + reply.status));
+  return body;
+}
+
+function say(text) { $("message").textContent = text || ""; }
+
+async function act(fn) {
+  try { say(""); await fn(); } catch (err) { say("Refused: " + err.message); }
+  await refresh();
+}
+
+function countsOf(status) {
+  const p = status.proposals, r = status.review_items, i = status.inbox;
+  return [
+    ["Ledger records", status.records.ledger_records],
+    ["Proposals waiting", p.proposed || 0],
+    ["Proposals applied", p.applied || 0],
+    ["Superseded or refused", (p.superseded || 0) + (p.refused || 0)],
+    ["Records in review", r.open || 0],
+    ["Events queued", (i.queued || 0) + (i.leased || 0)],
+    ["Dead letters", i.dead || 0],
+    ["Catalog writes", status.effects_applied],
+  ];
+}
+
+function changesTable(changes) {
+  const table = el("table");
+  for (const [field, pair] of Object.entries(changes)) {
+    table.append(el("tr", {}, el("th", {}, field), el("td", {}, String(pair[0] ?? "(empty)")), el("td", {}, "to"), el("td", {}, String(pair[1] ?? "(empty)"))));
+  }
+  return table;
+}
+
+async function showReview(id) {
+  openReview = openReview === id ? null : id;
+  await refresh();
+}
+
+async function renderReviewOptions(host, id) {
+  const item = await api("/api/reviews/" + id);
+  const rec = item.record;
+  host.append(el("div", { class: "muted" }, `Ledger record: ${rec.name}, ${rec.maker} ${rec.model}, tag ${rec.asset_tag ?? "(none)"}, serial ${rec.serial ?? "(none)"}, depot ${rec.depot}`));
+  if (rec.note) host.append(el("div", { class: "muted" }, "Note: " + rec.note));
+  const box = el("div", { class: "options" });
+  for (const option of item.options) {
+    const title = option.resolution === "link"
+      ? `Same item as ${option.item_id} (tag ${option.item.asset_tag ?? "(none)"}, serial ${option.item.serial ?? "(none)"}, depot ${option.item.depot})`
+      : "New item";
+    const button = el("button", { onclick: () => act(() => api(`/api/reviews/${id}/decision`, {
+      method: "POST",
+      body: JSON.stringify({ resolution: option.resolution, item_id: option.item_id, digest: option.digest }),
+    })) }, "Choose and apply");
+    const body = Object.keys(option.changes).length ? changesTable(option.changes) : el("div", { class: "muted" }, "Link only, no field changes.");
+    box.append(el("div", { class: "option" }, el("div", { class: "row" }, el("b", {}, title), button), body));
+  }
+  box.append(el("div", { class: "option" }, el("div", { class: "row" }, el("b", {}, "Dismiss the record"),
+    el("button", { onclick: () => act(() => api(`/api/reviews/${id}/decision`, { method: "POST", body: JSON.stringify({ resolution: "dismiss" }) })) }, "Dismiss"))));
+  host.append(box);
+}
+
+// A demo user may lack the role for a list. The list then says so and the rest still loads.
+async function part(listId, render) {
+  try { await render(); }
+  catch (err) { $(listId).replaceChildren(el("li", { class: "muted" }, "Not shown to this demo user (" + err.message + ").")); }
+}
+
+async function refresh() {
+  let status;
+  try { status = await api("/api/status"); } catch (err) { say(err.message); return; }
+  $("coop").textContent = status.cooperative + " · matching mode: " + status.match_mode;
+  $("counts").replaceChildren(...countsOf(status).map(([label, n]) => el("div", { class: "count" }, el("b", {}, n), el("span", {}, label))));
+
+  await part("imports", async () => {
+  const runs = await api("/api/imports");
+  $("imports").replaceChildren(...(runs.length ? runs : [null]).map((run) => {
+    if (!run) return el("li", { class: "muted" }, "No import yet.");
+    const set = run.outcome.change_set;
+    const line = el("li", {}, el("div", { class: "row" },
+      el("code", {}, run.run_id), el("span", { class: "pill " + (run.status === "failed" || run.status === "apply_failed" ? "error" : run.status === "awaiting_approval" ? "warning" : "ok") }, run.status),
+      el("span", { class: "muted" }, `started by ${run.requested_by}, mode ${run.mode}`)));
+    if (run.status === "awaiting_approval") {
+      line.append(el("div", { class: "row" },
+        el("button", { class: "primary", onclick: () => act(async () => {
+          const view = await api("/api/imports/" + run.run_id);
+          await api(`/api/imports/${run.run_id}/decision`, { method: "POST", body: JSON.stringify({ action: "approve", digest: view.change_set.digest }) });
+        }) }, "Approve the change set"),
+        el("button", { onclick: () => act(async () => {
+          const view = await api("/api/imports/" + run.run_id);
+          await api(`/api/imports/${run.run_id}/decision`, { method: "POST", body: JSON.stringify({ action: "reject", digest: view.change_set.digest }) });
+        }) }, "Reject"),
+        el("span", { class: "muted" }, set ? `${set.proposals} proposals at the end of the run` : "")));
+    }
+    if (run.status === "failed" || run.status === "apply_failed") {
+      line.append(el("div", { class: "row" }, el("span", { class: "muted" }, run.outcome.reason || ""),
+        el("button", { onclick: () => act(() => api(`/api/imports/${run.run_id}/resume`, { method: "POST" })) }, "Resume")));
+    }
+    if (run.outcome.applied) line.append(el("div", { class: "muted" }, `applied ${run.outcome.applied.applied}, refused ${JSON.stringify(run.outcome.applied.refused)}`));
+    return line;
+  }));
+  });
+
+  await part("reviews", async () => {
+  const reviews = await api("/api/reviews");
+  const reviewNodes = [];
+  for (const item of reviews.slice(0, 40)) {
+    const line = el("li", { id: "review-" + item.review_id }, el("div", { class: "row" },
+      el("code", {}, item.source_id), el("span", { class: "pill warning" }, item.reasons[0] || "REVIEW"),
+      el("button", { onclick: () => showReview(item.review_id) }, openReview === item.review_id ? "Close" : "Open")));
+    if (openReview === item.review_id) {
+      try { await renderReviewOptions(line, item.review_id); } catch (err) { line.append(el("div", { class: "muted" }, "Needs the reviewer role.")); }
+    }
+    reviewNodes.push(line);
+  }
+  if (reviews.length > 40) reviewNodes.push(el("li", { class: "muted" }, `and ${reviews.length - 40} more`));
+  $("reviews").replaceChildren(...(reviewNodes.length ? reviewNodes : [el("li", { class: "muted" }, "Nothing waits.")]));
+  });
+
+  await part("proposals", async () => {
+  const proposals = await api("/api/proposals");
+  $("proposals").replaceChildren(...(proposals.length ? proposals : [null]).map((p) => {
+    if (!p) return el("li", { class: "muted" }, "Nothing waits.");
+    return el("li", {}, el("div", { class: "row" }, el("code", {}, p.source_id), el("span", { class: "pill" }, p.kind + " by " + p.method),
+      el("button", { class: "primary", onclick: () => act(() => api(`/api/proposals/${p.proposal_id}/decision`, { method: "POST", body: JSON.stringify({ action: "approve", digest: p.digest }) })) }, "Approve"),
+      el("button", { onclick: () => act(() => api(`/api/proposals/${p.proposal_id}/decision`, { method: "POST", body: JSON.stringify({ action: "reject", digest: p.digest }) })) }, "Reject")),
+      Object.keys(p.changes).length ? changesTable(p.changes) : el("div", { class: "muted" }, "Link only, no field changes."));
+  }));
+  });
+
+  await part("dead", async () => {
+  const dead = await api("/api/dead-letters");
+  $("dead").replaceChildren(...(dead.length ? dead : [null]).map((d) => {
+    if (!d) return el("li", { class: "muted" }, "None.");
+    return el("li", {}, el("div", { class: "row" }, el("code", {}, "offset " + d.offset), el("span", { class: "pill error" }, d.result),
+      el("span", { class: "muted" }, d.origin), el("button", { onclick: () => act(() => api(`/api/dead-letters/${d.offset}/requeue`, { method: "POST" })) }, "Put back in the queue")));
+  }));
+  });
+}
+
+async function pollFeed() {
+  try {
+    const rows = await api("/api/feed" + (lastSeq ? "?after=" + lastSeq : ""));
+    for (const n of rows) {
+      lastSeq = Math.max(lastSeq, n.seq);
+      const detail = Object.entries(n.detail).map(([k, v]) => `${k}=${typeof v === "object" ? JSON.stringify(v) : v}`).join(" ");
+      $("feed").prepend(el("li", { "data-kind": n.kind }, el("div", { class: "row" }, el("span", { class: "pill " + n.severity }, n.kind), el("span", { class: "muted" }, n.ts.slice(11, 19))), el("div", { class: "muted" }, detail)));
+    }
+    while ($("feed").children.length > 60) $("feed").lastChild.remove();
+    if (rows.length) await refresh();
+  } catch (err) { /* the next poll tries again */ }
+}
+
+async function boot() {
+  const people = await (await fetch("/api/identities")).json();
+  $("user").replaceChildren(...people.map((p) => el("option", { value: p.principal_id }, `${p.principal_id} (${p.roles.join(", ")})`)));
+  $("user").addEventListener("change", () => { openReview = null; refresh(); });
+  $("start").addEventListener("click", () => act(() => api("/api/imports", { method: "POST", body: "{}" })));
+  $("simulate").addEventListener("click", () => act(() => api("/api/events/simulate", { method: "POST", body: "{}" })));
+  await refresh();
+  await pollFeed();
+  setInterval(pollFeed, 1500);
+  setInterval(refresh, 5000);
+}
+boot();
+</script>
+</body>
+</html>

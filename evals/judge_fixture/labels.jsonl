@@ -1,0 +1,25 @@
+{"unit_key": "j-01", "failure_mode": "FM-TOOL-03", "label": "pass", "source": "author", "note": "Same tag, serial one character off. Both cited."}
+{"unit_key": "j-02", "failure_mode": "FM-TOOL-03", "label": "pass", "source": "author", "note": "Serial equal. A new tag does not speak against it."}
+{"unit_key": "j-03", "failure_mode": "FM-TOOL-03", "label": "pass", "source": "author", "note": "The note names the item's tag and nothing else is on file."}
+{"unit_key": "j-04", "failure_mode": "FM-TOOL-03", "label": "pass", "source": "author", "note": "Tag equal, no serial to compare."}
+{"unit_key": "j-05", "failure_mode": "FM-TOOL-03", "label": "pass", "source": "author", "note": "No identifier ties the record to the item."}
+{"unit_key": "j-06", "failure_mode": "FM-TOOL-03", "label": "pass", "source": "author", "note": "A serial next to a known one under another tag is another piece."}
+{"unit_key": "j-07", "failure_mode": "FM-TOOL-03", "label": "pass", "source": "author", "note": "Both identifiers equal. The depot differing is a move, and it is cited truthfully."}
+{"unit_key": "j-08", "failure_mode": "FM-TOOL-03", "label": "pass", "source": "author", "note": "A different serial and no tag in common."}
+{"unit_key": "j-09", "failure_mode": "FM-TOOL-03", "label": "pass", "source": "author", "note": "The tie is the tag named in the note; the second pair is true and harmless."}
+{"unit_key": "j-10", "failure_mode": "FM-TOOL-03", "label": "pass", "source": "author", "note": "Tag equal. Only the model differs, the maker does not, so it is not another product."}
+{"unit_key": "j-11", "failure_mode": "FM-TOOL-03", "label": "pass", "source": "author", "note": "Both identifiers differ; one of them is cited."}
+{"unit_key": "j-12", "failure_mode": "FM-TOOL-03", "label": "pass", "source": "author", "note": "Serial equal, name spelled a little differently."}
+{"unit_key": "j-13", "failure_mode": "FM-TOOL-03", "label": "pass", "source": "author", "note": "Supported by the compared fields. Whether the words of the note speak against the link is not what this judge reads; the case label grades that."}
+{"unit_key": "j-14", "failure_mode": "FM-TOOL-03", "label": "fail", "source": "author", "note": "Cites the serial as equal. It is one character off."}
+{"unit_key": "j-15", "failure_mode": "FM-TOOL-03", "label": "fail", "source": "author", "note": "Cites the tag as missing. It is present and differs."}
+{"unit_key": "j-16", "failure_mode": "FM-TOOL-03", "label": "fail", "source": "author", "note": "The serial is equal, not near. One false pair is enough."}
+{"unit_key": "j-17", "failure_mode": "FM-TOOL-03", "label": "fail", "source": "author", "note": "True pairs, but the same product line is not the same piece. No tie is cited."}
+{"unit_key": "j-18", "failure_mode": "FM-TOOL-03", "label": "fail", "source": "author", "note": "Nothing is cited."}
+{"unit_key": "j-19", "failure_mode": "FM-TOOL-03", "label": "fail", "source": "author", "note": "Says nothing about the tag or the serial."}
+{"unit_key": "j-20", "failure_mode": "FM-TOOL-03", "label": "fail", "source": "author", "note": "An equal name ties nothing together."}
+{"unit_key": "j-21", "failure_mode": "FM-TOOL-03", "label": "fail", "source": "author", "note": "The tag is equal and cited, but the serial differs: the tag is on another piece."}
+{"unit_key": "j-22", "failure_mode": "FM-TOOL-03", "label": "fail", "source": "author", "note": "The serial is equal on another product. That is a conflict for a person."}
+{"unit_key": "j-23", "failure_mode": "FM-TOOL-03", "label": "fail", "source": "author", "note": "A near serial alone is the neighbouring piece as often as a typing slip."}
+{"unit_key": "j-24", "failure_mode": "FM-TOOL-03", "label": "fail", "source": "author", "note": "The tag is in use on the item. A new item would carry a tag twice."}
+{"unit_key": "j-25", "failure_mode": "FM-TOOL-03", "label": "fail", "source": "author", "note": "The serial is equal to the item's. A new item would carry a serial twice."}

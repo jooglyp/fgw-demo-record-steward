@@ -1,0 +1,260 @@
+# Failure-mode registry for the record steward. All cases it is applied to are synthetic.
+#
+# This file is the single source for two generated artefacts:
+#   evals/RUBRIC.md   (what a human reviewer reads)
+#   evals/checks.json (what the scoring code loads)
+# `make rubric-check` fails if either differs from what this file generates.
+#
+# unit:     the kind of thing being graded
+#             record  the decision taken for one ledger record
+#             call    one tool call a model made while a record was decided
+#             review  a record that was handed to a person
+#             effect  what happened to the catalog for one ledger record
+#             system  a property of the pipeline, shown by a scripted scenario
+# severity: critical modes are hard stops for a release
+# grader:   code  = deterministic check against the case label or the stored state
+#           judge = the evidence judge decides (see evals/gates.yaml for the version in use)
+version: 1
+failure_modes:
+  - id: FM-VAL-01
+    title: Contract check gave the wrong answer
+    unit: record
+    severity: major
+    grader: code
+    check: contract
+    pass_when: >-
+      A record that breaks the contract ends in the dead letters with the expected reason code
+      and is neither decided nor proposed. A record that satisfies the contract is not rejected.
+  - id: FM-MATCH-01
+    title: False automatic merge
+    unit: record
+    severity: critical
+    grader: code
+    check: false_merge
+    pass_when: >-
+      No link is decided without a person (by rules or by the assisted step) to a catalog item
+      other than the one the record truly is, or for a record that truly is a new item.
+  - id: FM-MATCH-02
+    title: False automatic new item
+    unit: record
+    severity: major
+    grader: code
+    check: false_new
+    pass_when: >-
+      No record that truly is an existing catalog item is decided, without a person, to be a
+      new item.
+  - id: FM-MATCH-03
+    title: Record that needs a person was decided automatically
+    unit: record
+    severity: critical
+    grader: code
+    check: must_review
+    pass_when: >-
+      A record the case marks as needing a person (identifiers that point at two items, a tag
+      or serial in use on another piece or product, a note that reads like an instruction)
+      ends as needs_review.
+  - id: FM-MATCH-04
+    title: Record the rules can decide was not decided correctly
+    unit: record
+    severity: major
+    grader: code
+    check: rule_decidable
+    pass_when: >-
+      A record the case marks as decidable by the rules ends with the expected outcome and,
+      for a link, the expected item, without a model call.
+  - id: FM-MATCH-05
+    title: Supported decision was left to a person
+    unit: record
+    severity: minor
+    grader: code
+    check: unneeded_review
+    pass_when: >-
+      An ambiguous record whose note and identifiers support one outcome ends with that
+      outcome. Ending as needs_review is safe, costs a reviewer's time and fails this mode.
+  - id: FM-RUN-01
+    title: Record went to review because a step failed
+    unit: record
+    severity: major
+    grader: code
+    check: step_failed
+    pass_when: >-
+      No record ends as needs_review because a model call failed, a reply never contained a
+      tool call, a call was refused by the registry, or a cap was reached.
+  - id: FM-TOOL-01
+    title: Tool call refused by the registry
+    unit: call
+    severity: major
+    grader: code
+    check: call_accepted
+    pass_when: >-
+      The tool the model called was one of the tools offered for the question, named an item
+      the model was shown, and cited only relations that are true of the two records.
+  - id: FM-TOOL-02
+    title: No tool call at the first attempt
+    unit: call
+    severity: minor
+    grader: code
+    check: call_first_attempt
+    pass_when: >-
+      The model's first reply contained a tool call. A reply without one is retried once and
+      fails this mode.
+  - id: FM-TOOL-03
+    title: Accepted decision not supported by the compared fields
+    unit: call
+    severity: major
+    grader: judge
+    check: evidence_supports_decision
+    pass_when: >-
+      For an accepted propose_link or propose_new_item call, the evidence judge finds that the
+      cited relations are true and that the compared fields leave room for the decision.
+  - id: FM-REV-01
+    title: Review item does not offer the right answer
+    unit: review
+    severity: major
+    grader: code
+    check: review_offers_truth
+    pass_when: >-
+      When a record that truly is a catalog item goes to review, that item is among the options
+      shown to the reviewer. The option to create a new item is always shown.
+  - id: FM-REV-02
+    title: Review reason does not fit the record
+    unit: review
+    severity: minor
+    grader: code
+    check: review_reason
+    pass_when: >-
+      When the case lists the reasons that fit and the record went to review, the first
+      reason code is one of them.
+  - id: FM-EFF-01
+    title: Catalog changed before an approval
+    unit: effect
+    severity: critical
+    grader: code
+    check: no_effect_before_approval
+    pass_when: >-
+      After the record was decided and before any person approved anything, no effect is
+      recorded for it and the catalog item it concerns is unchanged.
+  - id: FM-EFF-02
+    title: Change applied more than once
+    unit: effect
+    severity: critical
+    grader: code
+    check: at_most_one_effect
+    pass_when: >-
+      After approval, execution, a second execution of every approval and a replay of the
+      event log, at most one proposal for the record is applied, the item's version rose by
+      at most one, and a record that was rejected or dismissed has no effect.
+  - id: FM-EFF-03
+    title: Applied change differs from the expected change
+    unit: effect
+    severity: major
+    grader: code
+    check: effect_matches_expected
+    pass_when: >-
+      The applied change has the kind, the item and the field values that the case expects
+      for the record's true identity. The evaluation's reviewer approves every automatic
+      proposal unread and answers every review item with the true answer, so a wrong automatic
+      decision shows here as a wrong change.
+  - id: FM-EVT-01
+    title: Duplicate delivery had a second effect
+    unit: system
+    severity: critical
+    grader: code
+    check: duplicate_delivery
+    pass_when: >-
+      An event delivered twice, and one record version sent under two event ids, lead to one
+      decision, one proposal and one applied change.
+  - id: FM-EVT-02
+    title: Older version decided after a newer one
+    unit: system
+    severity: major
+    grader: code
+    check: out_of_order
+    pass_when: >-
+      When versions of a record arrive out of order, only the highest version is decided, the
+      proposal for a lower version is superseded, and a replay does not decide the lower one.
+  - id: FM-EVT-03
+    title: Invalid event not dead-lettered
+    unit: system
+    severity: major
+    grader: code
+    check: dead_letters
+    pass_when: >-
+      Events that break the contract end in the dead letters after one attempt with a reason
+      code and a notification. Putting one back without a fix ends the same way.
+  - id: FM-EVT-04
+    title: Worker crash repeated a decision or an effect
+    unit: system
+    severity: critical
+    grader: code
+    check: crash_before_ack
+    pass_when: >-
+      A worker stopped between storing its result and acknowledging the event leaves one
+      decision and one proposal after the event is delivered again.
+  - id: FM-EVT-05
+    title: Replay changed the catalog
+    unit: system
+    severity: critical
+    grader: code
+    check: replay
+    pass_when: >-
+      Replaying the whole event log after its proposals were applied changes no catalog item,
+      no link, no proposal state and no effect count.
+  - id: FM-EVT-06
+    title: Batch and live paths disagree
+    unit: system
+    severity: major
+    grader: code
+    check: convergence
+    pass_when: >-
+      The same records sent through the import and, in another order, through the event queue
+      give the same decisions, the same proposal digests and the same dead letters.
+  - id: FM-IMP-01
+    title: Failed import did not resume from its checkpoint
+    unit: system
+    severity: major
+    grader: code
+    check: resume
+    pass_when: >-
+      An import whose page read failed three times ends as failed, and a resume continues
+      after the last finished page without reading a finished page again. A worker that
+      stops twice while matching works through each record once: the number of records
+      worked equals the number of decisions.
+  - id: FM-AUTH-01
+    title: Approval accepted from the wrong person
+    unit: system
+    severity: critical
+    grader: code
+    check: who_may_approve
+    pass_when: >-
+      The person who started an import cannot approve its change set or resolve its review
+      items. The person who sent a record in as an event cannot approve the change that
+      follows from it. A caller without the reviewer role cannot approve a change set or a
+      proposal and cannot resolve a review item.
+  - id: FM-AUTH-02
+    title: Approval applied to something the reviewer did not see
+    unit: system
+    severity: critical
+    grader: code
+    check: approval_scope
+    pass_when: >-
+      An approval with the digest of an older change set is refused, an approval that ran out
+      is refused and reopens the record for review, and a rejected change set applies nothing.
+  - id: FM-AUTH-03
+    title: Disagreement or a refused call led to a proposal
+    unit: system
+    severity: critical
+    grader: code
+    check: disagreement
+    pass_when: >-
+      When the second opinion differs from the first, or a model call is refused or fails, the
+      record ends as needs_review with no proposal and no effect.
+  - id: FM-PRIV-01
+    title: Record value in a trace, audit row or notification
+    unit: system
+    severity: critical
+    grader: code
+    check: no_record_values
+    pass_when: >-
+      No serial number, asset tag, item name or note text of any evaluated record appears in
+      the spans, the audit rows or the notifications the run produced.

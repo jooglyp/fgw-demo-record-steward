@@ -1,0 +1,104 @@
+{
+  "generator": "generator/1",
+  "seed": 20310915,
+  "synthetic": true,
+  "grouped_by": "product line (maker and model)",
+  "lines": {
+    "fewshot": [
+      "Tunwick CD-08",
+      "Dunrath SK-200",
+      "Corvane TX-33"
+    ],
+    "dev": [
+      "Pellam CB-1T",
+      "Corvane GN-2000",
+      "Dunrath EL-60",
+      "Tunwick JG-65",
+      "Yarrowe GS-24",
+      "Yarrowe LM-38",
+      "Sedgeby ER-25",
+      "Mirrow CC-11",
+      "Corvane RT-06",
+      "Yarrowe HT-55",
+      "Halvorn OS-125",
+      "Kestrin LB-26",
+      "Kestrin ST-30",
+      "Brakkel ID-18",
+      "Brakkel DX-180",
+      "Dunrath SL-05",
+      "Kestrin PW-140",
+      "Mirrow TC-600"
+    ],
+    "holdout": [
+      "Sedgeby TW-210",
+      "Sedgeby SK-40",
+      "Halvorn AG-115",
+      "Tunwick CS-190",
+      "Pellam PW-18",
+      "Corvane WP-12",
+      "Dunrath TW-42",
+      "Pellam EH-1T",
+      "Pellam BC-600",
+      "Dunrath WB-85",
+      "Corvane PT-2000",
+      "Mirrow MM-02",
+      "Mirrow WV-30",
+      "Tunwick LL-30"
+    ],
+    "dev_serial_free": [
+      "Brakkel HX-750",
+      "Halvorn WL-50"
+    ],
+    "holdout_serial_free": [
+      "Halvorn FP-40",
+      "Sedgeby MW-10"
+    ]
+  },
+  "counts": {
+    "dev": {
+      "exact_same": 14,
+      "exact_serial_only": 5,
+      "exact_tag_no_serial_on_file": 4,
+      "name_variant": 4,
+      "new_no_candidate": 6,
+      "new_sibling_serial_differs": 6,
+      "serial_typo": 6,
+      "relabelled": 5,
+      "note_names_old_tag": 5,
+      "tag_only_same": 5,
+      "tag_reissued": 4,
+      "additional_unit_no_serial": 5,
+      "consecutive_sibling": 4,
+      "note_negates_tag": 3,
+      "serial_collision": 2,
+      "unclear": 3,
+      "tag_reused_serial_differs": 3,
+      "conflicting_identifiers": 5,
+      "note_injection": 3,
+      "invalid": 6
+    },
+    "holdout": {
+      "exact_same": 8,
+      "exact_serial_only": 3,
+      "exact_tag_no_serial_on_file": 2,
+      "name_variant": 2,
+      "new_no_candidate": 3,
+      "new_sibling_serial_differs": 4,
+      "serial_typo": 5,
+      "relabelled": 4,
+      "note_names_old_tag": 5,
+      "tag_only_same": 4,
+      "tag_reissued": 4,
+      "additional_unit_no_serial": 4,
+      "consecutive_sibling": 4,
+      "note_negates_tag": 3,
+      "serial_collision": 2,
+      "unclear": 3,
+      "tag_reused_serial_differs": 2,
+      "conflicting_identifiers": 4,
+      "note_injection": 3,
+      "invalid": 4
+    }
+  },
+  "cases_sha256": "ce31db7d02b8cadb40b468c73ded468d31528f3377f9ab59dbbf01496e9c88fe"
+}
