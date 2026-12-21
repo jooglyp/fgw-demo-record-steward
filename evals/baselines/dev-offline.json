@@ -7,8 +7,8 @@
     "split": "dev",
     "mode": "second",
     "synthetic": true,
-    "created": "20261221T070309Z",
-    "code_version": "no-git-revision",
+    "created": "20261221T085627Z",
+    "code_version": "9d662d2f72ac25f85af37887bfec6727bc774fd3",
     "cases_sha256": "ce31db7d02b8cadb40b468c73ded468d31528f3377f9ab59dbbf01496e9c88fe",
     "model_is_a_test_double": true,
     "judge": "evidence-v3",
@@ -319,16 +319,16 @@
     "review_minutes_assumed": 46.0,
     "model_calls": 70,
     "tokens": 79097,
-    "model_seconds": 2.37,
+    "model_seconds": 2.32,
     "cost_per_resolved_case": {
       "resolved_cases": 30,
       "model_calls": 2.3333,
       "tokens": 2636.5667,
-      "seconds": 0.0791,
+      "seconds": 0.0774,
       "spend": 0.0014
     },
-    "p50_seconds": 0.0653,
-    "p95_seconds": 0.144
+    "p50_seconds": 0.0764,
+    "p95_seconds": 0.1495
   },
   "verdicts": [
     {
